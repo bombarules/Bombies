@@ -377,7 +377,7 @@ body.big #mp .bx{width:min(90vw,78vh)}body.big #mp h2{font-size:6vh}body.big #mp
 <div id="tc" aria-label="Touch controls"><div id="tcs"><div id="tck"></div></div></div>
 <div id="mp" data-s="menu" aria-label="Play with friends"><div class="bx">
   <section class="s1"><h2>PLAY WITH FRIENDS</h2><input id="mpname" type="text" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><div class="rw"><button id="mphost" class="g">HOST A GAME</button></div><div class="or">or type a friend's code</div><div class="rw"><input id="mpin" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button id="mpjoin">JOIN</button></div><div id="mpnote" role="status"></div><button id="mpback" class="r">BACK</button></section>
-  <section class="s2"><div id="mpbusy" role="status"></div><button class="r" onclick="document.getElementById('mpleave').click()">CANCEL</button></section>
+  <section class="s2"><div id="mpbusy" role="status"></div><div id="mpwt" class="or"></div><button class="r" onclick="document.getElementById('mpleave').click()">CANCEL</button></section>
   <section class="s3"><div class="or" style="margin:0">ROOM CODE</div><div id="mpcode"></div><ul id="mplist"></ul><div id="mphint"></div><div class="rw"><button id="mpshare">SEND LINK</button><button id="mpgo" class="g">START GAME</button></div><button id="mpleave" class="r">LEAVE</button></section>
 </div></div>
 <div id="pad">
@@ -2422,7 +2422,7 @@ function updateCamera(dt){
   if(G.shake>0){camera.position.x+=(Math.random()-.5)*G.shake;camera.position.y+=(Math.random()-.5)*G.shake;G.shake=Math.max(0,G.shake-dt*0.8);}
   const kp=P.pitch+(P.kick||0),ky=P.yaw+(P.kickYaw||0);const kpc=Math.cos(kp),kps=Math.sin(kp),kfx=-Math.sin(ky),kfz=-Math.cos(ky);
   camLook.set(P.x+rx*ox*0.95+kfx*kpc*14,P.y+1.45+kps*14,P.z+rz*ox*0.95+kfz*kpc*14);
-  const want=(((input.fire&&!P.jam)||P.adsHold||SET.view==='first')&&P.nadeT<0&&!P.climb&&P.burn<=0&&!P.dying&&!P.car&&!P.kd&&!P.roll&&G.state==='play')?1:0;knockCam(dt,fx,fz);P.fpv=damp(P.fpv||0,want,want?16:9,dt);
+  const want=((P.adsHold||SET.view==='first')&&P.nadeT<0&&!P.climb&&P.burn<=0&&!P.dying&&!P.car&&!P.kd&&!P.roll&&G.state==='play')?1:0;knockCam(dt,fx,fz);P.fpv=damp(P.fpv||0,want,want?16:9,dt);
   if(P.fpv>0.01){hero.head.getWorldPosition(_hv);const ex=_hv.x+fx*0.16,ey=_hv.y+0.11,ez=_hv.z+fz*0.16;const f=P.fpv*P.fpv*(3-2*P.fpv);
     camera.position.lerp(_ch.set(ex,ey,ez),f);camLook.lerp(_cv.set(ex+kfx*kpc*14,ey+kps*14,ez+kfz*kpc*14),f);}
   camera.lookAt(camLook);camera.rotateZ(Math.sin(P.phase)*0.01*run*(1-P.fpv));
@@ -2431,7 +2431,7 @@ function updateCamera(dt){
   // apply recoil climb quickly, then the hands bring the gun most of the way back down once you stop firing
   if(G.state==='play'){const ap=(P.rcP||0)*Math.min(1,dt*22),ay=(P.rcY||0)*Math.min(1,dt*22);P.pitch=clamp(P.pitch+ap,-0.85,0.6);P.yaw-=ay;P.rcP-=ap;P.rcY-=ay;P.rcAcc=(P.rcAcc||0)+ap;
     P.rcT=(P.rcT||0)-dt;if(P.rcT<=0&&P.rcAcc>0){const r=P.rcAcc*Math.min(1,dt*6);P.pitch=clamp(P.pitch-r*0.8,-0.85,0.6);P.rcAcc-=r;}}
-  {const zf=GUNS[P.weapon].zoom||1;camera.fov=damp(camera.fov,lerp(lerp(lerp(lerp(62,70,run),50,aim),54,P.fpv),zf>1?54/zf:48,(P.ads||0)*P.fpv),zf>1?14:10,dt);}camera.updateProjectionMatrix();}
+  {const zf=GUNS[P.weapon].zoom||1;camera.fov=damp(camera.fov,lerp(lerp(lerp(lerp(62,70,run),61,aim),54,P.fpv),zf>1?54/zf:48,(P.ads||0)*P.fpv),zf>1?14:10,dt);}camera.updateProjectionMatrix();}
 
 /* ================= fx ================= */
 function updateFx(dt){
@@ -2723,9 +2723,10 @@ function updateMenuInput(dt){const y=clamp(-stickVec.y+(input.up?1:0)-(input.dow
 
 /* ================= cheats ================= */
 const CH=SET.cheats||(SET.cheats={});
-const CHEATS=[['god','God mode'],['ammo','Infinite ammo'],['onehit','One-shot kills'],['fireammo','Incendiary bullets'],['boomammo','Explosive bullets'],['bigheads','Big heads'],['speed','Super speed'],['slowmo','Slow motion'],['nozombies','No zombies']];
+const CHEATS=[['god','God mode'],['ammo','Infinite ammo'],['allguns','All weapons'],['onehit','One-shot kills'],['fireammo','Incendiary bullets'],['boomammo','Explosive bullets'],['bigheads','Big heads'],['speed','Super speed'],['slowmo','Slow motion'],['nozombies','No zombies']];
 function toggleCheat(k){CH[k]=!CH[k];saveSet();
   if(k==='nozombies'&&CH[k])enemies.slice().forEach(e=>{if(!e.dead)removeEnemy(e);});
+  if(k==='allguns'&&CH[k])giveAll();
   if(k==='bigheads')enemies.forEach(e=>e.r.head.scale.setScalar(CH.bigheads?1.8:1));drawHud();}
 /* ================= first-person view model (shown while the fire button is held) ================= */
 scene.add(camera);
@@ -2772,7 +2773,7 @@ function updateViewModel(dt){updateNadeVM();const W=GUNS[P.weapon];if(VM.userDat
   {const pm=P.weapon==='shotgun'?pumpOffset():0;if(vmGuns.shotgun.userData.forend)vmGuns.shotgun.userData.forend.position.z=pm;const h=HB[P.weapon];vmHands.L.position.z=h.wL[2]+pm;}
   const sc=(W.zoom||1)>1&&P.ads>0.85;VM.visible=VM.visible&&!sc;$('scopeov').className=sc?('on z'+(W.zoom>=3?'hi':'lo')):'';
   const walk=Math.min(1,Math.abs(P.vel)/3);const t=G.time;const rl=P.reloadAmt;
-  P.ads=damp(P.ads||0,P.fpv>0.9&&rl<0.1&&(SET.view!=='first'||input.fire||P.adsHold)?1:0,10,dt);const ads=P.ads,br=(P.breath||0)>0.25?0.2:1;
+  P.ads=damp(P.ads||0,P.fpv>0.9&&rl<0.1&&P.adsHold?1:0,10,dt);const ads=P.ads,br=(P.breath||0)>0.25?0.2:1;
   const sy=W.sight||0.07;const hx=0.11-(W.sound==='magnum'?0.1:0),hy=-0.135,hz=-0.3+(W.sound==='magnum'?-0.12:0);
   vmGun.position.set(lerp(hx,0,ads)+Math.sin(P.phase)*0.008*walk*(1-ads*0.7)+Math.sin(t*0.9)*0.003*br*ads,lerp(hy,-sy,ads)+Math.abs(Math.cos(P.phase))*0.008*walk*(1-ads*0.7)-0.07*rl+Math.sin(t*1.6)*0.002*br,
     lerp(hz-(P.weapon==='shotgun'?0.12:0),W.adsZ||-0.26,ads)+P.recoil*0.05*W.recoil-0.2*Math.sin(clamp((P.shoveT||0)/0.32,0,1)*Math.PI));
@@ -3339,7 +3340,7 @@ function pollGamepad(dt){const g=gpPad();if(!g)return;if(!GP.on){GP.on=true;padV
 let HERO_MATS=null;
 function heroFade(dt){if(!HERO_MATS){HERO_MATS=new Set();const skip=new Set();hero.gun.traverse(o=>skip.add(o));hero.root.traverse(o=>{if(o.isMesh&&!skip.has(o)&&o.material&&o.material!==hitMat&&!(o.material.map===blobTex)&&!(o.material.transparent&&!o.material.userData.bu))(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>HERO_MATS.add(m));});}
   for(const a of ALLIES)if(a.alive&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<1.35)a.rig.root.visible=false;
-  let want=1;if(G.state==='play'&&P.fpv<0.5&&!P.car&&!P.kd){if(P.aimAmt>0.3)want=0.5;if((P.boom||3)<1.1)want=Math.min(want,0.3);}
+  let want=1;if(G.state==='play'&&P.fpv<0.5&&!P.car&&!P.kd){if((P.boom||3)<1.1)want=Math.min(want,0.3);}
   P.fade=damp(P.fade===undefined?1:P.fade,want,10,dt);const op=P.fade>0.985?1:P.fade;
   HERO_MATS.forEach(m=>{const tr=op<1;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.opacity=op;});}
 
@@ -3831,7 +3832,7 @@ Object.assign(NET,{uid:Array.from({length:10},()=>'abcdefghijkmnpqrstuvwxyz23456
 const RELAY={ws:null,ok:false,ref:1,topic:'',cb:null,hb:0,want:false};
 RELAY.open=(code,cb,done)=>{RELAY.close();RELAY.want=true;RELAY.topic='realtime:bombies-'+code;RELAY.cb=cb;const go=()=>{if(!RELAY.want)return;let w;try{w=new WebSocket(MPURL);}catch(e){done&&done(false);return;}RELAY.ws=w;
     w.onopen=()=>w.send(JSON.stringify({topic:RELAY.topic,event:'phx_join',ref:String(++RELAY.ref),join_ref:'1',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},private:false}}}));
-    w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.topic!==RELAY.topic)return;if(m.event==='phx_reply'&&!RELAY.ok){if(m.payload&&m.payload.status==='ok'){RELAY.ok=true;if(done){const d=done;done=null;d(true);}}else if(done){const d=done;done=null;d(false);}}
+    w.onmessage=ev=>{RELAY.last=performance.now();let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.topic!==RELAY.topic)return;if(m.event==='phx_reply'&&!RELAY.ok){if(m.payload&&m.payload.status==='ok'){RELAY.ok=true;if(done){const d=done;done=null;d(true);}}else if(done){const d=done;done=null;d(false);}}
       else if(m.event==='broadcast'&&m.payload&&m.payload.payload){const d=m.payload.payload;if(d&&d.f&&d.f!==NET.uid&&(!d.to||d.to===NET.uid||d.to==='*'))try{RELAY.cb(d);}catch(e){console.warn(e);}}};
     w.onclose=()=>{if(RELAY.ws!==w)return;RELAY.ok=false;if(done){const d=done;done=null;d(false);return;}if(RELAY.want)setTimeout(go,1500);};};go();
   RELAY.hb=setInterval(()=>{if(RELAY.ws&&RELAY.ws.readyState===1)RELAY.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++RELAY.ref)}));},22000);};
@@ -3872,9 +3873,9 @@ function guestIn(d){NET.joinT&&clearInterval(NET.joinT);NET.joinT=0;NET.slot=num
 /* ---- rooms ---- */
 NET.open=name=>{NET.name=mpNm(name);NET.host=true;NET.on=true;NET.slot=0;NET.st='opening';NET.names={0:NET.name};mpUi();const tryCode=n=>{NET.code=Array.from({length:4},()=>MPABC[Math.random()*MPABC.length|0]).join('');NET.taken=false;
     RELAY.open(NET.code,onRelay,ok=>{if(!ok){NET.fail('No internet connection. Check it and try again');return;}RELAY.send({k:'who'});setTimeout(()=>{if(NET.taken&&n<5){tryCode(n+1);return;}NET.st='room';mpUi();},600);});};tryCode(0);};
-NET.join=(code,name)=>{code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);NET.name=mpNm(name);if(code.length<4){NET.note='Type the 4 letters';mpUi();return;}
+NET.join=(code,name)=>{$('mpwt').textContent='';code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);NET.name=mpNm(name);if(code.length<4){NET.note='Type the 4 letters';mpUi();return;}
   Object.assign(NET,{code,host:false,on:true,st:'joining',note:''});mpUi();let n=0;RELAY.open(code,onRelay,ok=>{if(!ok){NET.fail('No internet connection. Check it and try again');return;}
-    const hi=()=>{if(NET.hostP)return;if(++n>8){NET.fail('No game found with the code '+code);return;}RELAY.send({k:'hi',v:MPV,n:NET.name});};hi();NET.joinT=setInterval(hi,900);});};
+    const hi=()=>{if(NET.hostP)return;n++;if(n===7){$('mpwt').textContent='Not found yet. Check the code, and ask the host to have the game open on their screen. Still trying…';}if(n>200){NET.fail('No game found with the code '+code);return;}RELAY.send({k:'hi',v:MPV,n:NET.name});};hi();NET.joinT=setInterval(hi,900);});};
 NET.fail=why=>{NET.leave(true);NET.note=why;NET.st='menu';mpUi();};
 NET.leave=quiet=>{if(NET.on&&!quiet){if(NET.host)NET.all({k:'end'});else NET.up({k:'bye'});}if(NET.joinT)clearInterval(NET.joinT);NET.joinT=0;const ps=[...NET.ps.values(),NET.hostP].filter(Boolean);const kill=()=>ps.forEach(p=>{try{p.pc&&p.pc.close();}catch(e){}});quiet?kill():setTimeout(kill,300);
   setTimeout(()=>{if(!NET.on)RELAY.close();},quiet?0:300);for(const a of NET.av||[])if(a){a.rig.root.visible=false;a.lab.visible=false;}NET.unaim();
@@ -3883,7 +3884,7 @@ function dropPeer(p,why){if(NET.host){if(!NET.ps.delete(p.uid))return;try{p.pc&&
   else{const live=NET.live;NET.leave(true);if(live){toMenu();}NET.note=why||'The host left the game';NET.st='menu';mpOpen();}}
 /* ---- starting, waves, supply drop ---- */
 NET.start=()=>{if(!NET.host)return;beginRun();NET.all(startInfo());};
-function beginRun(){NET.live=true;NET.st='play';NET.down=false;NET.rev=null;NET.ready.clear();NET.meReady=false;NET.byId.clear();NET.bars.clear();NET.others=NET.others||{};if(!NET.cheats){NET.cheats=Object.assign({},CH);for(const k in CH)CH[k]=false;}endEscapeMode();G.daily=null;dailyEnv();resetGame();clearAllies();applyLoadout();G.cheated=true;const a=NET.slot*1.57;P.x=Math.sin(a)*1.6*(NET.slot?1:0);P.z=8+Math.cos(a)*1.6*(NET.slot?1:0);
+function beginRun(){NET.live=true;NET.st='play';NET.down=false;NET.rev=null;NET.ready.clear();NET.meReady=false;NET.byId.clear();NET.bars.clear();NET.others=NET.others||{};if(!NET.cheats){NET.cheats=Object.assign({},CH);CH.slowmo=false;}endEscapeMode();G.daily=null;dailyEnv();resetGame();clearAllies();applyLoadout();G.cheated=true;const a=NET.slot*1.57;P.x=Math.sin(a)*1.6*(NET.slot?1:0);P.z=8+Math.cos(a)*1.6*(NET.slot?1:0);
   $('mp').classList.remove('on');setState('play');NET.snapHost=performance.now();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>NET.wake=w).catch(()=>{});}catch(e){}showMsg('Stay close. Stand by a friend to pick them up',3);}
 NET.shop=()=>{if(!NET.host)return;NET.ready.clear();NET.meReady=false;NET.all({k:'shop',w:G.wave});if(NET.down)riseUp(50);openShop();};
 NET.setReady=()=>{if(NET.meReady)return;NET.meReady=true;if(NET.host){NET.ready.add(0);checkReady();}else NET.up({k:'rdy'});SHOP.note='You are ready. Waiting for your team';buildMenu();};
@@ -3993,7 +3994,7 @@ NET.tick=dt=>{if(!NET.on)return;const now=performance.now();
     if(NET.host&&G.state!=='over'&&NET.down&&!playersUp().length){NET.overT=(NET.overT||0)+dt;if(NET.overT>1.6){NET.overT=0;NET.all({k:'over'});setState('over');}}else NET.overT=0;
     const bar=$('mpbar');NET.barT=(NET.barT||0)-dt;if(NET.barT<=0){NET.barT=0.25;const L=[];for(const s in NET.others){const o=NET.others[s];L.push('<span style="--c:'+PCOL[s]+'"><b></b><i><u style="width:'+(o.fl&4?0:clamp(o.hp,0,100))+'%"></u></i></span>');}bar.innerHTML=L.join('');[...bar.children].forEach((el,i)=>{const s=Object.keys(NET.others)[i];el.firstChild.textContent=(NET.names[s]||'Player')+((NET.others[s].fl&4)?'  DOWN':'');});
       const w=!NET.host&&now-NET.snapHost>3000;$('mpwait').classList.toggle('on',w&&G.state!=='over');}}
-  NET.chk=(NET.chk||0)-dt;if(NET.chk<=0){NET.chk=1;if(NET.host){for(const p of [...NET.ps.values()]){tx(p,{k:'hb'});if(now-p.seen>15000)dropPeer(p);}}else if(NET.hostP){NET.up({k:'hb'});if(now-NET.hostP.seen>15000)dropPeer(NET.hostP,'Lost the connection to the host');}}};
+  NET.chk=(NET.chk||0)-dt;if(NET.chk<=0){NET.chk=1;if(NET.host){for(const p of [...NET.ps.values()]){tx(p,{k:'hb'});if(now-p.seen>(G.state==='title'?90000:30000))dropPeer(p);}}else if(NET.hostP){NET.up({k:'hb'});if(now-NET.hostP.seen>(NET.live?30000:240000))dropPeer(NET.hostP,'Lost the connection to the host');}}};
 addEventListener('pagehide',()=>{if(NET.on){if(NET.host)NET.all({k:'end'});else NET.up({k:'bye'});}});
 /* ---- the screen for making and joining rooms ---- */
 function mpOpen(){initAudio();$('mp').classList.add('on');if(NET.st==='off')NET.st='menu';mpUi();}
@@ -4001,7 +4002,7 @@ function mpClose(){if(NET.on)NET.leave();NET.st='off';NET.note='';$('mp').classL
 function mpUi(){const s=NET.st,el=$('mp');el.dataset.s=s==='menu'||s==='off'?'menu':s==='room'?'room':'busy';$('mpnote').textContent=NET.note||'';
   $('mpbusy').textContent=s==='opening'?'Opening your room…':'Looking for room '+NET.code+'…';
   if(s==='room'){$('mpcode').textContent=NET.code;const ul=$('mplist');ul.textContent='';for(const k of [0,1,2,3]){const n=(NET.names||{})[k];const li=document.createElement('li');li.style.setProperty('--c',PCOL[k]);li.textContent=n?n+(k===0?'  (host)':'')+(k===NET.slot?'  - you':''):'Open spot';li.className=n?'':'open';ul.appendChild(li);}
-    $('mpgo').hidden=!NET.host;$('mpgo').textContent=NET.ps.size?'START GAME':'START ALONE';$('mphint').textContent=NET.host?'Friends open the same page and type this code.  Map: '+(MAP==='park'?'Wash Park':'Parking garage'):'Waiting for the host to start';}}
+    $('mpgo').hidden=!NET.host;$('mpgo').textContent=NET.ps.size?'START GAME':'START ALONE';$('mphint').textContent=NET.host?'Come back to this screen after you send the link.  Map: '+(MAP==='park'?'Wash Park':'Parking garage'):'Waiting for the host to start';}}
 const mpShareUrl=()=>location.origin+location.pathname+'?room='+NET.code;
 $('mphost').onclick=()=>{initAudio();goFull();saveNm();NET.note='';NET.open($('mpname').value);};$('mpjoin').onclick=()=>{initAudio();goFull();saveNm();NET.join($('mpin').value,$('mpname').value);};$('mpback').onclick=mpClose;$('mpgo').onclick=()=>{initAudio();NET.start();};$('mpleave').onclick=()=>{NET.leave();NET.st='menu';mpUi();};
 $('mpshare').onclick=async()=>{const u=mpShareUrl(),t='Play Bombies with me! Room code '+NET.code;try{if(navigator.share){await navigator.share({title:'Bombies',text:t,url:u});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(t+' '+u);$('mphint').textContent='Link copied. Paste it to your friends';}catch(e){$('mphint').textContent=u;}};
@@ -4025,6 +4026,9 @@ TCB.forEach(([l,x,y,r,a],i)=>{const b=document.createElement('button');b.textCon
   s.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();id=e.pointerId;try{s.setPointerCapture(id);}catch(_){}rd(e);});s.addEventListener('pointermove',e=>{if(e.pointerId===id)rd(e);});const end=e=>{if(e.pointerId!==id)return;id=null;stickVec.x=stickVec.y=0;k.style.transform='';};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);s.addEventListener('lostpointercapture',end);}
 function tcSize(){const w=innerWidth,h=innerHeight,on=w>h;document.body.classList.toggle('tcon',on);document.documentElement.style.setProperty('--u',Math.min(h,w/1.5)+'px');}addEventListener('resize',tcSize);tcSize();
 NET.touchUi=()=>{const B=TC.b,m=TC.more,g=!!P.grab||P.burn>0,sc=P.fpv>0.9&&(GUNS[P.weapon].zoom||1)>2&&(P.ads||0)>0.6;const key=[m,g,sc,!!$('prompt').textContent].join();if(key===TC.key)return;TC.key=key;for(const a of['view','place','light'])B[a].hidden=!m||sc;B.use.hidden=!(g||$('prompt').textContent)||sc;B.melee.textContent=P.grab?'BREAK FREE':P.burn>0?'ROLL':'KNIFE';B.melee.classList.toggle('hot',g);for(const a of['jump','crouch','grenade','next','more'])B[a].hidden=sc||g;};
+
+/* phones freeze a page while you are in another app: when it comes back, reconnect at once and let waiting friends in */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!NET.on)return;const n=performance.now();for(const p of NET.ps.values())p.seen=n;if(NET.hostP)NET.hostP.seen=n;const w=RELAY.ws;if(RELAY.want){try{if(w&&w.readyState===1){w.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++RELAY.ref)}));const t=RELAY.last||0;setTimeout(()=>{if(RELAY.ws===w&&(RELAY.last||0)===t)w.close();},2500);}else if(w)w.close();}catch(e){}}});
 
 /* ================= computers use mouse + keyboard or a controller; phones and tablets use touch or Bluetooth ================= */
 const UA_=navigator.userAgent,MOBILE=/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(UA_)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);const PCM=!MOBILE;
@@ -4057,8 +4061,8 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document
 addEventListener('keyup',e=>{if(e.code==='Space')e.stopImmediatePropagation();},true);
 {const old=setState;setState=s=>{old(s);if(s==='play'){if(PCM)lockOn();}else if(IN.lock){IN.rel=true;try{document.exitPointerLock();}catch(e){}}input.fire=false;hintUpd();};}
 /* tell each player the keys for what they are holding */
-const PCMAP=[['W A S D','Move (keep W down to run)'],['Mouse','Look and aim'],['Left click','Shoot'],['Right click','Aim down sights'],['Mouse wheel or Q','Switch weapon'],['1  2  3','Rifle, shotgun, magnum'],['R','Reload, clear a jam'],['Space','Jump. Mash it to break free'],['C','Crouch, slide, lie down'],['V','Knife'],['G','Grenade'],['E','Drive or get out'],['F','Flashlight'],['B','Barricade or mine'],['H','Survivors: follow or hold'],['T','First or third person'],['Esc','Pause']];
-const XBMAP=[['Left stick','Move'],['Right stick','Look and aim'],['RT','Shoot'],['LT','Aim down sights'],['A','Jump, drive'],['B','Crouch, slide'],['X','Reload'],['Y','Switch weapon'],['LB','Knife'],['RB','Grenade'],['Right stick click','Shove'],['D-pad up','Flashlight'],['D-pad down','Survivors'],['D-pad left','Barricade or mine'],['D-pad right','Other shoulder'],['Menu button','Pause']];
+const PCMAP=[['W A S D','Move (keep W down to run)'],['Mouse','Look and aim'],['Left click','Shoot from the hip'],['Right click','Zoom in (hold), shoot when ready'],['Mouse wheel or Q','Switch weapon'],['1  2  3','Rifle, shotgun, magnum'],['R','Reload, clear a jam'],['Space','Jump. Mash it to break free'],['C','Crouch, slide, lie down'],['V','Knife'],['G','Grenade'],['E','Drive or get out'],['F','Flashlight'],['B','Barricade or mine'],['H','Survivors: follow or hold'],['T','First or third person'],['Esc','Pause']];
+const XBMAP=[['Left stick','Move'],['Right stick','Look and aim'],['RT','Shoot from the hip'],['LT','Zoom in (hold)'],['A','Jump, drive'],['B','Crouch, slide'],['X','Reload'],['Y','Switch weapon'],['LB','Knife'],['RB','Grenade'],['Right stick click','Shove'],['D-pad up','Flashlight'],['D-pad down','Survivors'],['D-pad left','Barricade or mine'],['D-pad right','Other shoulder'],['Menu button','Pause']];
 function hintUpd(){const h=document.getElementById('pchint');if(!h)return;h.hidden=!(PCM&&G.state==='play'&&!IN.lock&&IN.dev!=='pad');}
 {const old=buildMenu;buildMenu=()=>{old();if(G.state!=='controls'&&G.state!=='mapping'){const x=document.getElementById('keylist');if(x)x.hidden=true;return;}
   const m=$('menu');let x=document.getElementById('keylist');if(!x){x=document.createElement('div');x.id='keylist';m.parentNode.insertBefore(x,m.nextSibling);}x.hidden=G.state!=='controls';const rows=l=>l.map(([a,b])=>'<span><b>'+a+'</b>'+b+'</span>').join('');x.innerHTML=(PCM?'<h3>Mouse and keyboard</h3><div>'+rows(PCMAP)+'</div>':'')+'<h3>Controller (Xbox, PlayStation, Bluetooth)</h3><div>'+rows(XBMAP)+'</div>';
@@ -4071,6 +4075,10 @@ padVis();
 /* recorded-style rain instead of plain noise */
 startRainAudio=()=>{if(!AC||rainSrc)return;rainSrc=true;const s=atob(RAINSND),u=new Uint8Array(s.length);for(let q=0;q<s.length;q++)u[q]=s.charCodeAt(q);AC.decodeAudioData(u.buffer,b=>{const src=AC.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=0.06;src.loopEnd=b.duration-0.06;rainGain=AC.createGain();const g=AC.createGain();g.gain.value=RAINK;rainGain.gain.value=weatherOn()?0.06:0;src.connect(rainGain);rainGain.connect(g);g.connect(SFXB);src.start();rainSrc=src;},()=>{});};
 const RAINK=3;
+
+/* cheat: every weapon, in every mode */
+function giveAll(){for(const k in GUNS){if(!INV[k])INV[k]={own:false,ammo:0,reserve:0};if(!INV[k].own||INV[k].reserve<=0){INV[k]={own:true,ammo:P.weapon===k?P.ammo:GUNS[k].mag,reserve:k==='rifle'?Infinity:GUNS[k].reserve*3};if(P.weapon===k&&k!=='rifle')P.reserve=INV[k].reserve;}}}
+{const old=applyLoadout;applyLoadout=()=>{old();if(CH.allguns)giveAll();};}
 })();
 </script>
 </body>
