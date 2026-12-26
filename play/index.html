@@ -320,6 +320,25 @@ body.nopad #game{flex:1 1 100%}
 #tc .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid rgba(120,150,185,.55);background:rgba(20,30,44,.42);color:#fff;font:700 calc(var(--u)*.0185)/1.05 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;padding:0;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #tc .tb[hidden]{display:none}#tc .fire{background:rgba(120,14,8,.62);border:3px solid rgba(200,40,25,.9)}#tc .use{background:rgba(110,70,10,.5);border-color:rgba(220,150,40,.8)}#tc .tb.on{filter:brightness(1.7)}#tc .hot{background:rgba(190,60,20,.85);border-color:#ffb84a}
 #tcs{position:absolute;left:calc(var(--u)*.125 + env(safe-area-inset-left,0px));bottom:calc(var(--u)*.115);width:calc(var(--u)*.25);height:calc(var(--u)*.25);border-radius:50%;background:rgba(50,75,105,.32);border:3px solid rgba(110,145,185,.5);box-sizing:border-box;pointer-events:auto;touch-action:none}#tck{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(210,215,222,.55);border:3px solid rgba(255,255,255,.7);box-sizing:border-box;pointer-events:none}
+/* ---- computers and big screens: menus sized to the screen ---- */
+.mi[hidden]{display:none!important}
+#pchint{position:absolute;left:50%;top:64%;transform:translateX(-50%);background:rgba(8,10,12,.82);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px 20px;font-size:22px;pointer-events:none;z-index:6;white-space:nowrap}#pchint[hidden]{display:none}
+body.pc #tc,body.pc #pad,body.pc #qbtns{display:none!important}
+#keylist{pointer-events:none;width:min(94%,900px);font-family:system-ui,sans-serif;letter-spacing:0;color:#d9d3c5;font-size:clamp(11px,1.7vh,18px);text-align:left;overflow:hidden;flex:0 1 auto;min-height:0}#keylist[hidden]{display:none}#keylist h3{margin:.7em 0 .3em;font-weight:600;font-size:1em;color:#e8d27a}#keylist div{display:grid;grid-template-columns:repeat(3,1fr);gap:.18em 1.4em}#keylist span{display:flex;gap:.6em;line-height:1.35}#keylist b{flex:0 0 8.5em;color:#fff;font-weight:600}
+@media (max-width:760px){#keylist div{grid-template-columns:1fr 1fr}#keylist b{flex-basis:6.5em}}
+@media (max-height:560px){#keylist{font-size:10.5px}}
+body.big #overlay h1{font-size:clamp(48px,9vh,130px)}body.big #kicker{font-size:clamp(15px,2vh,28px)}
+body.big #menu{width:min(70%,52vh);gap:.9vh}body.big .mi{font-size:clamp(20px,2.9vh,44px)!important;padding:.9vh 1.6vh!important}
+body.big #menu.settings{width:min(88vw,120vh);display:grid;grid-template-columns:1fr 1fr;gap:1vh 1.4vh}body.big #menu.settings .mi{font-size:clamp(17px,2.4vh,36px)!important;min-height:5.4vh}body.big #menu.settings .mi:last-child{grid-column:1/-1;justify-content:center}
+body.big #menu .sl i{width:3vh;height:3vh;line-height:2.9vh;font-size:2.2vh}body.big #menu .strk{height:.9vh}body.big #menu .sl em{font-size:1.8vh;width:3.6vh}body.big .mi .sw{width:5.4vh;height:2.7vh;border-radius:2vh;margin:0}body.big .mi .sw::after{width:2.1vh;height:2.1vh;top:.3vh;left:.3vh}body.big .mi .sw.on::after{left:3vh}
+body.big #menu.grid{width:min(80vw,100vh)}body.big #ovhint,body.big #ovsub{font-size:clamp(13px,1.8vh,24px)!important}
+body.big #lbbox{width:min(80vw,90vh);font-size:clamp(14px,2vh,28px)}body.big #lbname{font-size:2.2vh}
+body.big .mi:hover{border-left-color:#c63a28;background:rgba(120,36,26,.6)}
+body.big #loadout{width:min(44vw,68vh);max-width:none;padding:3vh 6vh 3vh 3vh;gap:1.2vh}body.big .lot{font-size:5.4vh}body.big .los{font-size:1.8vh}body.big #loSlots{gap:1.1vh}
+body.big .slot{height:8.6vh;padding:2.7vh .8vh .6vh;grid-template-columns:3vh 9vh 1fr 3vh;column-gap:1vh}body.big .slot.gun{grid-template-columns:3vh 9vh 1fr auto 3vh}body.big .slot.att{grid-template-columns:3vh 1fr auto 3vh}body.big .slab{font-size:1.6vh;left:1.2vh;top:.7vh}body.big .snm{font-size:3.3vh}body.big .sic{height:4vh}body.big .sic svg{width:9vh;height:3.6vh}body.big .arr{font-size:4vh}body.big .mods{font-size:1.6vh;padding:.8vh 1.2vh}body.big .pips i{width:1vh;height:1vh}
+body.big #loDet{flex:0 0 auto;min-height:14vh;gap:1vh}body.big .desc{font-size:2vh}body.big .bar{font-size:1.8vh;grid-template-columns:11vh 1fr}body.big .bar i{height:.8vh}body.big .loact{gap:1.2vh;margin-top:auto}body.big .lob{font-size:3.2vh;padding:1.6vh 1vh}
+body.big .hp{width:24vh;height:1.6vh}body.big #score{font-size:3vh}body.big #cash{font-size:2.3vh}body.big #weapName{font-size:2.4vh}body.big .ammo{font-size:6vh}body.big .ammo small{font-size:2.6vh}body.big #wave{font-size:2.6vh}body.big #nades{font-size:1.9vh}body.big #msg{font-size:4.6vh}body.big #prompt{font-size:2.2vh}body.big #game #radar{width:15vh;height:15vh}body.big #stealth{font-size:1.7vh}body.big #mpbar{left:calc(28vh)!important;font-size:2.2vh}
+body.big #mp .bx{width:min(90vw,78vh)}body.big #mp h2{font-size:6vh}body.big #mp input,body.big #mp button{height:7vh;font-size:3vh}body.big #mpin{font-size:3.8vh!important}
 </style>
 </head>
 <body>
@@ -337,7 +356,7 @@ body.nopad #game{flex:1 1 100%}
     <div id="xhair"><i></i><i></i><i></i><i></i><b></b></div>
     <div id="hit"></div><div id="dmgdir"><i></i><i></i><i></i><i></i></div><div id="hs">HEADSHOT</div>
     <div id="alhud"><div class="al-l"><span id="alScore">0</span><span id="alRound">Round 1</span></div><div class="al-c"><div class="al-bar"><i id="alTime"></i></div><span id="alMiss">Miss</span></div><div class="al-r"><span id="alTop">Top 0</span><span>Tap the infected only</span></div></div><button id="alPause" aria-label="Pause">II</button><div id="alx"><i></i><i></i><i></i><i></i></div><div id="cap"></div><div id="prompt"></div><div id="vig"></div>
-    <div id="pops" aria-hidden="true"></div><div id="streak"></div><div id="fireP" role="status"><b>You’re on fire!</b><i>Tap B or Shove to drop and roll</i></div><div id="grab" role="status"><b>Break free!</b><i>Tap shove, knife or shoot</i><span><u id="grabFill"></u></span></div><div id="mpbar"></div><div id="mpdown" role="status"><b>You are down!</b><i>A friend can stand next to you to pick you up</i></div><div id="mprev" role="status"><b></b><span><u></u></span></div><div id="mpwait" role="status"><b>Waiting for the host…</b></div>
+    <div id="pops" aria-hidden="true"></div><div id="streak"></div><div id="fireP" role="status"><b>You’re on fire!</b><i>Tap B or Shove to drop and roll</i></div><div id="grab" role="status"><b>Break free!</b><i>Tap shove, knife or shoot</i><span><u id="grabFill"></u></span></div><div id="pchint" hidden>Click to play. The mouse aims, Esc pauses</div><div id="mpbar"></div><div id="mpdown" role="status"><b>You are down!</b><i>A friend can stand next to you to pick you up</i></div><div id="mprev" role="status"><b></b><span><u></u></span></div><div id="mpwait" role="status"><b>Waiting for the host…</b></div>
     <div id="msg"></div>
     <div id="loadout" aria-label="Loadout">
       <div class="lohead"><span class="lot" id="loTitle">Loadout</span><span class="los" id="loSub">Survivor kit</span></div>
@@ -4005,6 +4024,48 @@ TCB.forEach(([l,x,y,r,a],i)=>{const b=document.createElement('button');b.textCon
   s.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();id=e.pointerId;try{s.setPointerCapture(id);}catch(_){}rd(e);});s.addEventListener('pointermove',e=>{if(e.pointerId===id)rd(e);});const end=e=>{if(e.pointerId!==id)return;id=null;stickVec.x=stickVec.y=0;k.style.transform='';};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);s.addEventListener('lostpointercapture',end);}
 function tcSize(){const w=innerWidth,h=innerHeight,on=w>h;document.body.classList.toggle('tcon',on);document.documentElement.style.setProperty('--u',Math.min(h,w/1.5)+'px');}addEventListener('resize',tcSize);tcSize();
 NET.touchUi=()=>{const B=TC.b,m=TC.more,g=!!P.grab||P.burn>0,sc=P.fpv>0.9&&(GUNS[P.weapon].zoom||1)>2&&(P.ads||0)>0.6;const key=[m,g,sc,!!$('prompt').textContent].join();if(key===TC.key)return;TC.key=key;for(const a of['view','place','light'])B[a].hidden=!m||sc;B.use.hidden=!(g||$('prompt').textContent)||sc;B.melee.textContent=P.grab?'BREAK FREE':P.burn>0?'ROLL':'KNIFE';B.melee.classList.toggle('hot',g);for(const a of['jump','crouch','grenade','next','more'])B[a].hidden=sc||g;};
+
+/* ================= computers use mouse + keyboard or a controller; phones and tablets use touch or Bluetooth ================= */
+const UA_=navigator.userAgent,MOBILE=/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(UA_)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);const PCM=!MOBILE;
+document.body.classList.toggle('pc',PCM);
+const IN={hide:false,lock:false,want:false,pad:0};
+padVis=()=>{const m=SET.pad||'auto';document.body.classList.toggle('nopad',PCM||m==='off'||(m==='auto'&&IN.hide));hintUpd();};
+/* phones: a controller or keyboard hides the touch buttons, a finger on the screen brings them back */
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&IN.hide){IN.hide=false;padVis();}},true);
+{const old=pollGamepad;pollGamepad=dt=>{const g=gpPad();if(g){let a=g.buttons.some(b=>b&&(b.pressed||b.value>0.5))||[0,1,2,3].some(i=>Math.abs(g.axes[i]||0)>0.35);if(a){IN.pad=performance.now();if(IN.dev!=='pad'){IN.dev='pad';hintUpd();}if(!IN.hide&&!PCM){IN.hide=true;padVis();}}}old(dt);};}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(IN.dev!=='key'){IN.dev='key';hintUpd();}if(!PCM&&!IN.hide){IN.hide=true;padVis();}},true);
+/* mouse: click the game to catch the mouse, then it looks around */
+function lockOn(){if(IN.lock||G.state!=='play'||!cvEl.requestPointerLock)return;try{const p=cvEl.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(()=>{try{const q=cvEl.requestPointerLock();if(q&&q.catch)q.catch(()=>{});}catch(e){}});}catch(e){try{cvEl.requestPointerLock();}catch(_){}}}
+document.addEventListener('pointerlockchange',()=>{const was=IN.lock;IN.lock=document.pointerLockElement===cvEl;if(was&&!IN.lock){input.fire=false;P.adsHold=false;if(G.state==='play'&&!IN.rel)setState('paused');IN.rel=false;}hintUpd();});
+const mouseGame=e=>(e.pointerType==='mouse'||e.type.startsWith('mouse'))&&G.state==='play'&&(IN.lock||e.target===cvEl||e.target.id==='hud'||e.target.id==='game');
+for(const t of['pointerdown','pointermove','pointerup'])document.addEventListener(t,e=>{if(e.pointerType!=='mouse'||G.state!=='play')return;if(IN.lock||e.target===cvEl)e.stopImmediatePropagation();},true);
+document.addEventListener('mousedown',e=>{if(!mouseGame(e))return;e.preventDefault();initAudio();if(IN.dev!=='key'){IN.dev='key';hintUpd();}if(cvEl.requestPointerLock&&!IN.lock){lockOn();if(PCM)return;}
+  if(e.button===0){if(P.grab)grabTap();input.fire=true;}else if(e.button===2)P.adsHold=true;else if(e.button===1)melee();},true);
+document.addEventListener('mouseup',e=>{if(e.button===0)input.fire=false;else if(e.button===2)P.adsHold=false;},true);
+document.addEventListener('mousemove',e=>{if(G.state!=='play'||P.climb)return;const drag=!IN.lock&&!cvEl.requestPointerLock&&(e.buttons&3);if(!IN.lock&&!drag)return;const dx=clamp(e.movementX||0,-250,250),dy=clamp(e.movementY||0,-250,250);const z=(P.ads||0)>0.5?1/Math.max(1,Math.sqrt(GUNS[P.weapon].zoom||1)*1.15):P.fpv>0.5?0.85:1;
+  P.pendYaw=(P.pendYaw||0)+dx*0.0023*z*SENS('sensX');P.pendPitch=(P.pendPitch||0)+(SET.invertY?-1:1)*dy*0.0021*z*SENS('sensY');},true);
+let whT=0;document.addEventListener('wheel',e=>{if(G.state!=='play')return;const n=performance.now();if(Math.abs(e.deltaY)<4||n-whT<170)return;whT=n;cycleWeapon(e.deltaY>0?1:-1);},{passive:true,capture:true});
+/* keyboard, laid out like other shooters */
+function pickGun(k){if(!INV[k]||!INV[k].own||P.weapon===k)return;for(let i=0;i<3&&P.weapon!==k;i++)cycleWeapon(1);}
+const useKey=()=>{if(P.car)exitCar();else{const c=nearDrivable();if(c)enterCar(c);}};
+const jumpKey=()=>{if(P.grab)grabTap();else if(P.burn>0)startRoll();else if(P.kd)return;else heroJump();};
+const KEYS={Space:jumpKey,KeyR:()=>pressReload(),KeyC:()=>heroCrouch(),ControlLeft:()=>heroCrouch(),KeyG:()=>throwNade(),KeyV:()=>P.grab?shove():melee(),KeyX:()=>P.grab?shove():melee(),KeyZ:()=>shove(),KeyF:()=>toggleLight(),KeyE:()=>P.grab?shove():useKey(),KeyB:()=>cycleBuild(),KeyH:()=>allyCmd(),KeyQ:()=>cycleWeapon(1),KeyT:()=>{SET.view=SET.view==='first'?'third':'first';saveSet();},Tab:()=>pressSelect(),ShiftLeft:()=>{},ShiftRight:()=>{},Digit1:()=>pickGun('rifle'),Digit2:()=>pickGun('shotgun'),Digit3:()=>pickGun('magnum'),Escape:()=>setState('paused'),KeyP:()=>setState('paused'),Enter:()=>{}};
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document.getElementById('mp').classList.contains('on'))return;
+  if(G.state==='play'&&KEYS[e.code]){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){initAudio();KEYS[e.code]();}return;}
+  if(e.code==='Escape'&&!e.repeat){if(G.state==='loadout'){if(LOUI.att)closeMods();else toggleLoadout(false);}else if(G.state==='alley')setState('alleypaused');else if(MENU_STATES.includes(G.state)&&G.state!=='title'&&G.state!=='shop')gpBack();e.stopImmediatePropagation();}},true);
+addEventListener('keyup',e=>{if(e.code==='Space')e.stopImmediatePropagation();},true);
+{const old=setState;setState=s=>{old(s);if(s==='play'){if(PCM)lockOn();}else if(IN.lock){IN.rel=true;try{document.exitPointerLock();}catch(e){}}input.fire=false;hintUpd();};}
+/* tell each player the keys for what they are holding */
+const PCMAP=[['W A S D','Move (keep W down to run)'],['Mouse','Look and aim'],['Left click','Shoot'],['Right click','Aim down sights'],['Mouse wheel or Q','Switch weapon'],['1  2  3','Rifle, shotgun, magnum'],['R','Reload, clear a jam'],['Space','Jump. Mash it to break free'],['C','Crouch, slide, lie down'],['V','Knife'],['G','Grenade'],['E','Drive or get out'],['F','Flashlight'],['B','Barricade or mine'],['H','Survivors: follow or hold'],['T','First or third person'],['Esc','Pause']];
+const XBMAP=[['Left stick','Move'],['Right stick','Look and aim'],['RT','Shoot'],['LT','Aim down sights'],['A','Jump, drive'],['B','Crouch, slide'],['X','Reload'],['Y','Switch weapon'],['LB','Knife'],['RB','Grenade'],['Right stick click','Shove'],['D-pad up','Flashlight'],['D-pad down','Survivors'],['D-pad left','Barricade or mine'],['D-pad right','Other shoulder'],['Menu button','Pause']];
+function hintUpd(){const h=document.getElementById('pchint');if(!h)return;h.hidden=!(PCM&&G.state==='play'&&!IN.lock&&IN.dev!=='pad');}
+{const old=buildMenu;buildMenu=()=>{old();if(G.state!=='controls'&&G.state!=='mapping'){const x=document.getElementById('keylist');if(x)x.hidden=true;return;}
+  const m=$('menu');let x=document.getElementById('keylist');if(!x){x=document.createElement('div');x.id='keylist';m.parentNode.insertBefore(x,m.nextSibling);}x.hidden=G.state!=='controls';const rows=l=>l.map(([a,b])=>'<span><b>'+a+'</b>'+b+'</span>').join('');x.innerHTML=(PCM?'<h3>Mouse and keyboard</h3><div>'+rows(PCMAP)+'</div>':'')+'<h3>Controller (Xbox, PlayStation, Bluetooth)</h3><div>'+rows(XBMAP)+'</div>';
+  if(PCM)[...m.children].forEach(b=>{if(/^(Touch controls|Controller map|Drift)/.test(b.textContent))b.hidden=true;});};}
+{const old=showMsg;showMsg=(t,d)=>{if(typeof t==='string'){if(IN.dev==='pad')t=t.replace('Press A to clear it','Press X to clear it').replace('Press A to reload','Press X to reload');else if(PCM||IN.dev==='key')t=t.replace(/Press A to/,'Press R to');else t=t.replace('Press A to clear it','Tap RELOAD to clear it').replace('Press A to reload','Tap RELOAD');}old(t,d);};}
+if(PCM){IN.dev='key';matchMedia('(min-height:560px)').matches&&document.body.classList.add('big');}addEventListener('resize',()=>document.body.classList.toggle('big',PCM&&innerHeight>=560));
+padVis();
+{const old=menuMove;menuMove=d=>{old(d);for(let i=0;i<9;i++){const b=$('menu').children[MENU.sel];if(b&&b.hidden)old(d);else break;}};}
 })();
 </script>
 </body>
